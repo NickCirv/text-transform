@@ -1,0 +1,28 @@
+{
+  "name": "text-transform",
+  "version": "1.0.0",
+  "description": "Swiss-army knife for text transformations — case, slugify, encode, hash, sort, and 30+ more. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "text-transform": "./index.js",
+    "tx": "./index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "developer-tools",
+    "cli",
+    "nodejs",
+    "zero-dependencies",
+    "text",
+    "transform",
+    "string-manipulation",
+    "utilities",
+    "developer-productivity"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node test.js"
+  }
+}
