@@ -1,3 +1,5 @@
+![Banner](banner.svg)
+
 # text-transform
 
 Swiss-army knife for text transformations from the command line. Zero external dependencies — built-in Node.js modules only.
