@@ -1,36 +1,60 @@
-![Banner](banner.svg)
+![text-transform — 32 text operations in one CLI: case, encode, hash, sort, extract, and more](assets/banner.png)
 
-# text-transform
+<div align="center">
 
-Swiss-army knife for text transformations from the command line. Zero external dependencies — built-in Node.js modules only.
+**32 text transforms from the command line. Zero dependencies — built-in Node.js modules only.**
+
+![license](https://img.shields.io/badge/license-MIT-blue?labelColor=0B0A09)
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?labelColor=0B0A09)
+![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen?labelColor=0B0A09)
+![transforms](https://img.shields.io/badge/transforms-32-8B92F6?labelColor=0B0A09)
+
+</div>
+
+---
+
+`text-transform` is a zero-dependency CLI for everyday text wrangling — case conversion, naming conventions, encoding/decoding, hashing, line operations, and regex extract/replace. Pipe it, chain it, or run it against a file. Both `text-transform` and the short alias `tx` are available.
 
 ```
-echo "Hello World" | tx slug
-# → hello-world
+$ echo "Hello World!" | tx slug
+hello-world
+
+$ tx camel "user profile settings"
+userProfileSettings
+
+$ tx hash --algo sha256 "my secret"
+2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b
+
+$ tx count "the quick brown fox"
+Characters : 19
+Words      : 4
+Lines      : 1
+Bytes      : 19
 ```
 
 ## Install
 
+No npm account needed — run straight from GitHub:
+
 ```bash
-npm install -g text-transform
+npx github:NickCirv/text-transform
 ```
 
-Or run without installing:
+Or install globally for the `tx` short alias:
 
 ```bash
-npx text-transform upper "hello world"
+npm install -g github:NickCirv/text-transform
 ```
 
 ## Usage
 
-```
+```bash
 text-transform <transform> [input] [options]
 echo "text" | tx <transform>
+tx <transform> --file input.txt
 ```
 
-Both `text-transform` and `tx` (short alias) are available after install.
-
-### Input Sources
+### Input sources
 
 | Method | Example |
 |--------|---------|
@@ -40,7 +64,7 @@ Both `text-transform` and `tx` (short alias) are available after install.
 
 ### Output
 
-By default, output goes to stdout. Use `--output <path>` to write to a file:
+Output goes to stdout by default. Use `--output <path>` to write to a file:
 
 ```bash
 tx wrap --width 60 --file long.txt --output wrapped.txt
@@ -59,7 +83,7 @@ tx wrap --width 60 --file long.txt --output wrapped.txt
 | `title` | Title Case | `tx title "the quick brown fox"` → `The Quick Brown Fox` |
 | `sentence` | Sentence case | `tx sentence "HELLO WORLD"` → `Hello world` |
 
-### Naming Conventions
+### Naming conventions
 
 | Transform | Description | Example |
 |-----------|-------------|---------|
@@ -75,9 +99,6 @@ tx wrap --width 60 --file long.txt --output wrapped.txt
 ```bash
 tx truncate --length 20 "This is a very long string"
 # → This is a very lo...
-
-tx truncate --length 20 --ellipsis " [more]" "This is a very long string"
-# → This is a  [more]
 
 tx pad --width 20 --align center "hi"
 # →          hi
@@ -96,85 +117,50 @@ tx collapse "too   many    spaces"
 # → too many spaces
 ```
 
-### String Manipulation
+### String manipulation
 
 ```bash
 tx reverse "hello"
 # → olleh
 
-tx reverse-lines "line1\nline2\nline3"
+tx reverse-lines "line1
+line2
+line3"
 # → line3
 # → line2
 # → line1
 ```
 
-### Line Operations
+### Line operations
 
 ```bash
 printf "banana\napple\ncherry\napple" | tx sort-lines
-# → apple
-# → apple
-# → banana
-# → cherry
-
 printf "banana\napple\ncherry\napple" | tx sort-lines --unique
-# → apple
-# → banana
-# → cherry
-
 printf "banana\napple\ncherry\napple" | tx sort-lines --reverse
-# → cherry
-# → banana
-# → apple
-# → apple
-
 tx sort-lines --numeric "10\n2\n20\n1"
-# → 1
-# → 2
-# → 10
-# → 20
 
 printf "apple\nbanana\napple\ncherry" | tx dedupe-lines
-# → apple
-# → banana
-# → cherry
 
 tx lines 2-4 --file input.txt
-# → (lines 2 through 4)
 ```
 
-### Encoding / Decoding
+### Encoding / decoding
 
 ```bash
-tx base64 "hello world"
-# → aGVsbG8gd29ybGQ=
+tx base64 "hello world"           # → aGVsbG8gd29ybGQ=
+tx base64 --decode "aGVsbG8gd29ybGQ="  # → hello world
 
-tx base64 --decode "aGVsbG8gd29ybGQ="
-# → hello world
+tx hex "hello"                    # → 68656c6c6f
+tx hex --decode "68656c6c6f"      # → hello
 
-tx hex "hello"
-# → 68656c6c6f
-
-tx hex --decode "68656c6c6f"
-# → hello
-
-tx url-encode "hello world & foo=bar"
-# → hello%20world%20%26%20foo%3Dbar
-
-tx url-decode "hello%20world"
-# → hello world
+tx url-encode "hello world & foo=bar"   # → hello%20world%20%26%20foo%3Dbar
+tx url-decode "hello%20world"           # → hello world
 
 tx html-encode '<script>alert("xss")</script>'
 # → &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;
 
-tx html-decode "&lt;b&gt;bold&lt;/b&gt;"
-# → <b>bold</b>
-
 tx json-escape 'say "hello" and use \backslash'
 # → say \"hello\" and use \\backslash
-
-tx json-unescape 'say \"hello\"'
-# → say "hello"
 ```
 
 ### Analysis
@@ -186,15 +172,13 @@ tx count "hello world"
 # → Lines      : 1
 # → Bytes      : 11
 
-tx hash "my text"
-# → (sha256 by default)
-
+tx hash "my text"                  # sha256 by default
 tx hash --algo md5 "my text"
 tx hash --algo sha1 "my text"
 tx hash --algo sha512 "my text"
 ```
 
-### Extraction / Replacement
+### Extraction / replacement
 
 ```bash
 tx extract --regex "[0-9]+" "abc123def456ghi789"
@@ -205,13 +189,13 @@ tx extract --regex "[0-9]+" "abc123def456ghi789"
 tx replace --find "foo" --with "bar" "foo and foo again"
 # → bar and bar again
 
-tx replace --find "\b\w{4}\b" --with "****" "four word five letter"
-# → **** word five ******
+tx lines 2-4 --file input.txt
+# → (lines 2 through 4)
 ```
 
 ---
 
-## Chaining (shell pipes)
+## Chaining
 
 ```bash
 echo "  Hello   World  " | tx trim | tx slug
@@ -222,7 +206,7 @@ cat file.txt | tx sort-lines --unique | tx upper
 
 ---
 
-## Options Reference
+## Options reference
 
 | Option | Description |
 |--------|-------------|
@@ -246,17 +230,14 @@ cat file.txt | tx sort-lines --unique | tx upper
 
 ---
 
-## Security
+## What it is NOT
 
-- Zero external npm dependencies — built-in Node.js modules only (`crypto`, `fs`, `path`, `readline`, `buffer`)
-- No shell execution — pure JavaScript string processing
-- All crypto via Node.js `crypto` module (`createHash`)
-- Regex patterns are user-supplied — validate patterns for your use case
+- **Not a string library.** This is a CLI tool — for programmatic use in Node.js, pull in a dedicated string library.
+- **Not a streaming processor.** Input is read fully into memory before transforming; not suited for multi-GB files.
+- **Not a templating engine.** Transforms operate on plain text with no variable substitution or logic branching.
 
-## Requirements
+---
 
-- Node.js >= 18
-
-## License
-
-MIT
+<div align="center">
+<sub>Zero dependencies · Node 18+ · MIT · by <a href="https://github.com/NickCirv">NickCirv</a></sub>
+</div>
